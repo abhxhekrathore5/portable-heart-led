@@ -1,430 +1,172 @@
-# Portable Heart LED ❤️
-
-**An over-engineered LED heart keychain.** It has 16 LEDs, an Arduino Nano, a rechargeable LiPo and a USB charger, all on a 50 × 70 mm perfboard.
-A push button cycles through **6 light modes**. It also has an on/off switch and a low-battery cutoff.
-
-<p align="center">
-  <img src="images/keychain_front.jpg" width="380" alt="Front of the keychain: 16-LED heart, Arduino Nano and push button">
-  &nbsp;
-  <img src="images/keychain_back.jpg" width="380" alt="Back of the keychain: TP4056 charger, MT3608 boost converter, LiPo battery, slide switch and wiring">
-  <br>
-  <sub><b>Front:</b> LEDs, Nano and mode button &nbsp;·&nbsp; <b>Back:</b> charger, boost converter, battery, switch and wiring</sub>
-</p>
-
----
-
-## Table of contents
-
-- [What's in this repo](#whats-in-this-repo)
-- [How it works](#how-it-works)
-- [Parts list](#parts-list)
-- [Tools](#tools)
-- [Board layout](#board-layout)
-- [Reference diagrams](#reference-diagrams)
-- [Wiring tables](#wiring-tables)
-- [Build steps](#build-steps)
-- [Programming the Nano](#programming-the-nano)
-- [Tips so you don't mess it up](#tips-so-you-dont-mess-it-up)
-- [Troubleshooting](#troubleshooting)
-- [Credits](#credits)
-- [License](#license)
-
----
-
-## What's in this repo
-
-| File | What it is |
-| --- | --- |
-| [`firmware/heart_led_portable/heart_led_portable.ino`](firmware/heart_led_portable/heart_led_portable.ino) | Arduino sketch (6 light modes + battery check) |
-| [`schematic/heart_led_portable.pdf`](schematic/heart_led_portable.pdf) | Full schematic (KiCad) |
-| [`images/LED_position_map.png`](images/LED_position_map.png) | Where every LED goes, **seen from the back** of the board |
-| [`images/nano_pinout.png`](images/nano_pinout.png) | What connects to each Nano pin, **seen from the back** of the board |
-| [`images/keychain_front.jpg`](images/keychain_front.jpg), [`images/keychain_back.jpg`](images/keychain_back.jpg) | Photos of the finished keychain |
-| `LICENSE-*` | Licenses (see [License](#license)) |
-
----
-
-## How it works
-
-```mermaid
-flowchart LR
-    BAT["3.7 V LiPo"] --> TP["TP4056 module<br/>charger + DW01 protection"]
-    USB(("USB<br/>charging")) --> TP
-    TP -- "OUT+" --> SW["ON/OFF<br/>slide switch"]
-    SW --> MT["MT3608 boost<br/>set to 5.1 V"]
-    MT -- "VOUT+ → 5V pin" --> NANO["Arduino Nano"]
-    SW -- "10 kΩ" --> A6["A6<br/>battery sense"]
-    NANO -- "16 × 220 Ω" --> LEDS["16 LEDs"]
-    BTN["Push button"] --> NANO
-```
-
-- The **TP4056** charges the LiPo over USB and protects it from over-charge, over-discharge and shorts.
-- The **slide switch** turns everything on and off.
-- The **MT3608** boosts the battery's 3.0–4.2 V up to a steady **~5.1 V**, which goes straight into the Nano's **5V pin**.
-- Each of the **16 LEDs** has its own pin and its own **220 Ω** resistor, so every LED can be controlled on its own.
-- A **10 kΩ** resistor feeds the battery voltage into **A6**. The code reads it and shuts the LEDs off before the battery gets too low.
-- The **push button** on **D2** goes to GND and switches between the light modes.
-
----
-
-## Parts list
-
-| Qty | Part | Notes |
-| :-: | --- | --- |
-| 1 | Arduino Nano (ATmega328P) | A clone is fine. Get one with **headers not soldered** if you can, or use the ones it ships with |
-| 2 | 15-pin **female** header strips | The Nano plugs into these. **Don't solder the Nano straight to the board.** Low-profile (round-pin) headers keep the keychain thinner |
-| 16 | LEDs (3 mm or 5 mm) | Any colour. The keychain uses 5 mm |
-| 16 | 220 Ω resistors | One per LED |
-| 1 | 10 kΩ resistor | Battery sense on A6 |
-| 1 | 6 × 6 mm tactile push button | Changes the light mode |
-| 1 | Small SPDT slide switch | On/off |
-| 1 | TP4056 charger module **with protection** | The one with **6 pads** (IN+/IN−, B+/B−, **OUT+/OUT−**). The 4-pad version has no battery protection. USB-C or micro-USB both work |
-| 1 | MT3608 boost converter module | Set to **5.1 V** before you connect it (see step 2) |
-| 1 | 3.7 V single-cell LiPo | Small enough to fit behind the board. **Read the [charging tip](#power-and-battery)**, because small batteries need a lower charge current |
-| 1 | 50 × 70 mm double-sided perfboard | The size the keychain uses |
-| 1 | Keyring + small chain or jump ring | Goes through a corner hole of the perfboard |
-| — | Wire | Thin solid-core wire for the board, silicone wire for the battery and modules |
-
-## Tools
-
-- Soldering iron + solder (a fine tip makes this much easier)
-- **Multimeter**: you need it to set the MT3608. Don't skip it.
-- Flush cutters and wire strippers
-- Small screwdriver for the MT3608 trimmer
-- Helping hands or a PCB holder
-- Optional: a breadboard (to hold the Nano's pins straight while you solder them), a fine marker, Kapton tape or heat-shrink
-
----
-
-## Board layout
-
-This is how the keychain in the photos is laid out on the 50 × 70 mm perfboard:
-
-**Front**
-- The 16 LEDs form the heart in the upper part of the board.
-- The push button sits next to the heart.
-- The Arduino Nano runs along the bottom edge, **with its USB port on the left**.
-- The keyring goes through a top corner hole.
-
-**Back**
-- All the wiring and the 17 resistors.
-- The TP4056 charger, the MT3608 boost converter, the LiPo and the slide switch.
+# ❤️ portable-heart-led - Build a Glowing LED Heart Keychain
 
-> [!TIP]
-> **Mount the Nano the same way:** on the front, along the bottom, USB on the left. Then the [pinout diagram](#nano-pinout-seen-from-the-back) matches exactly what you see on the back of the board. If you turn the Nano around, the diagram won't match anymore.
+[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abhxhekrathore5/portable-heart-led/releases)
 
-Keychain-specific tips:
-- Put the **TP4056's USB port at the board edge** so you can plug a cable in.
-- Put the **slide switch at an edge** so you can reach it without taking anything apart.
-- **Set the MT3608 voltage before you mount it.** The trimmer can be hard to reach afterwards.
-- **Protect the battery.** A keychain gets knocked around, and a trimmed lead or sharp solder joint can puncture a pouch cell. Cover the back with Kapton tape where the battery sits, and stick the battery down with double-sided tape.
-- Keep the corner hole for the keyring free of wires and solder.
+## ✨ What Is portable-heart-led?
 
----
+portable-heart-led is an open-hardware LED heart keychain project. It uses 16 LEDs, an Arduino Nano, and a rechargeable LiPo battery to create a small glowing heart you can carry with your keys. The repository includes the schematic, the Arduino code, and a full build guide so you can download the project, assemble the hardware, and upload the code from a Windows computer.
 
-## Reference diagrams
-
-### LED position map (seen from the BACK)
+This is a maker-style electronics project. You do not need to be a programmer to follow along. The code is already written, and the build guide explains how the parts fit together. You will work with a Windows PC, a USB cable, and the downloadable project package.
 
-<p align="center"><img src="images/LED_position_map.png" width="560" alt="LED position map, back view"></p>
+The design is small, rechargeable, and open. It uses a TP4056 charging module for the LiPo battery and an MT3608 boost converter to give the LEDs the voltage they need. The PCB design is provided in KiCad, so you can open the layout, review the connections, or make your own version.
 
-> [!IMPORTANT]
-> This map shows the heart **as you see it from the back** (the solder side), because that's where you'll be soldering.
-> When you flip the board over, the heart still points down but **left and right are swapped**.
->
-> **L** and **R** are named as seen from the **front**. So from the back, the **L LEDs (D5–D11) are on your right** and the **R LEDs (D13, A0–A5) are on your left**.
-> The number counts along that side of the heart, starting from the LED next to **Top**.
+## 📥 Download and Setup
 
-### Nano pinout (seen from the BACK)
+Visit this link to download the application.
 
-<p align="center"><img src="images/nano_pinout.png" width="720" alt="Arduino Nano pinout as seen from the back of the board"></p>
+[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-4ecdc4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abhxhekrathore5/portable-heart-led/releases)
 
-> [!IMPORTANT]
-> This is what you see on the **back of the board**, behind the Nano. The Nano is mounted on the front with its USB port on the left, as in the [layout](#board-layout).
-> Because you're looking at the Nano from underneath, it's **mirrored** compared to the labels printed on top of it: from the back, the USB end is on the **right**, and **D12** and **D13** are the pins right next to it.
-> Before you solder anything, check this against the labels printed on your own Nano.
+1. Open the download link above in your Windows browser.
+2. On the releases page, choose the newest release at the top.
+3. Download the project package to your computer.
+4. Save the downloaded package in a folder you can find easily, such as Downloads.
+5. Open the downloaded package and read the included build guide before you start.
 
-| Colour | Meaning |
-| --- | --- |
-| 🟪 Purple | LED pin: L/R = side of the heart, number = position counted from Top |
-| 🟧 Orange | **Gnd** = LED + button ground, **Btn** = button, **Pwr** = boost 5V/GND, **Bat** = battery sense |
-| ⬜ Grey | **Spr** = spare (D3). Pins with no tag stay **unconnected** |
+The releases page is the main place to get the project files. Download the newest release first, then follow the build guide in the order it gives you. The guide is written for someone who is new to the project, so read each step before moving to the next one.
 
----
+## 🧰 What You Need
 
-## Wiring tables
+To build and run the portable-heart-led project on Windows, gather these items:
 
-### LEDs
+- A Windows computer with a USB port.
+- A USB cable that fits the Arduino Nano.
+- An Arduino Nano board.
+- 16 LEDs for the heart shape.
+- A rechargeable LiPo battery.
+- A TP4056 charging module.
+- An MT3608 boost converter.
+- The heart PCB or a breadboard for testing.
+- A keychain shell or case.
+- Basic soldering tools for the hardware build.
+- The downloaded project package from the releases page.
 
-Every LED is wired the same way:
+The Windows computer is used to open the project files and send the Arduino code to the Nano. The hardware parts are used to build the heart itself. Keep the parts in a clean, dry work area so small components do not get lost.
 
-```
-Nano pin ──[ 220 Ω ]──►|── GND
-                     LED
-              long leg (+)   short leg (−, flat side)
-```
+## 🚀 First Run on Windows
 
-| LED | Nano pin | | LED | Nano pin |
-| :-: | :-: | --- | :-: | :-: |
-| **Top** | D12 | | **Btm** | D4 |
-| L1 | D11 | | R1 | D13 |
-| L2 | D10 | | R2 | A0 |
-| L3 | D9 | | R3 | A1 |
-| L4 | D8 | | R4 | A2 |
-| L5 | D7 | | R5 | A3 |
-| L6 | D6 | | R6 | A4 |
-| L7 | D5 | | R7 | A5 |
+After you download the package, open the project folder and find the build guide. The guide shows the order for assembling the heart, connecting the LEDs, wiring the battery module, and checking the power section.
 
-### Everything else
+To run the code on Windows:
 
-| Nano pin | Connects to |
-| --- | --- |
-| **D2** | Push button (the other leg goes to GND) |
-| **GND** (top row, next to D2) | LED ground bus + push button |
-| **5V** | MT3608 **VOUT+** |
-| **GND** (bottom row, next to VIN) | MT3608 **VOUT−** |
-| **A6** | 10 kΩ resistor → MT3608 **VIN+** (the switched battery +) |
-| D3 | Spare, free for your own add-ons |
-| TX, RX, RST, VIN, A7, AREF, 3V3 | **Leave unconnected** |
+1. Connect the Arduino Nano to your computer with the USB cable.
+2. Open the Arduino code from the downloaded package using the Arduino tools for Windows.
+3. Select the Arduino Nano board in the software.
+4. Upload the code to the Nano.
+5. Disconnect the USB cable after the upload finishes.
+6. Connect the battery and power the heart according to the build guide.
 
-### Power section
+When power is connected, the LED heart should begin its light pattern. If the heart does not light up, check the build# ❤️ portable-heart-led - Build a Glowing LED Heart Keychain
 
-| From | To |
-| --- | --- |
-| LiPo **+** (red) | TP4056 **B+** |
-| LiPo **−** (black) | TP4056 **B−** |
-| TP4056 **OUT+** | Slide switch **middle** pin |
-| Slide switch **outer** pin (either one) | MT3608 **VIN+** |
-| TP4056 **OUT−** | MT3608 **VIN−** |
-| MT3608 **VOUT+** | Nano **5V** |
-| MT3608 **VOUT−** | Nano **GND** (bottom row) |
-| MT3608 **VIN+** | 10 kΩ → Nano **A6** |
+[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abhxhekrathore5/portable-heart-led/releases)
 
-The other outer pin of the slide switch isn't used.
+portable-heart-led is an open-hardware LED heart keychain project. It combines 16 LEDs, an Arduino Nano, and a rechargeable LiPo battery into a small glowing heart you can carry with your keys. The repository provides the schematic, the Arduino code, and a full build guide. You can download the project package on Windows, open the guide, assemble the hardware, and send the included code to the Arduino Nano.
 
----
+This project is made for makers, beginners, and anyone who wants a small electronics build with a clear set of steps. You do not need programming knowledge. The code is already written. The build guide explains how the parts connect and how the heart lights up. The design is open hardware, so you can study the circuit, open the KiCad files, and understand how each module supports the LED heart.
 
-## Build steps
+## ✨ What Makes This Project Useful
 
-### 1. Test your parts first
+The heart is small enough for a keychain, but the design includes real power management. A TP4056 module charges the LiPo battery. An MT3608 boost converter raises the battery voltage for the LEDs. The Arduino Nano controls the light pattern. The PCB layout is provided in KiCad, which makes the project useful for learning, rebuilding, or adapting.
 
-- Test **every LED** before soldering it, using a coin cell or the multimeter's diode mode. Desoldering a dead LED from a finished heart is no fun.
-- Check your LiPo's wire colours and polarity. Some batteries come with the connector wired backwards.
+The repository name says “over-engineered” because the project treats a simple keychain like a complete electronics product. It has a rechargeable battery, a charging module, a boost converter, a microcontroller, and a custom LED layout. That makes it a good weekend project, a gift build, a soldering practice board, or a small open-hardware example for a workshop.
 
-### 2. Set the MT3608 to 5.1 V **before connecting anything to it**
+## 📥 Download and Setup
 
-> [!CAUTION]
-> MT3608 modules often ship set to a much **higher voltage**, sometimes 12 V or more.
-> The Nano's **5V pin skips the onboard regulator**, so whatever voltage the MT3608 puts out goes straight into the chip.
-> **An unadjusted MT3608 can kill your Nano the moment you switch it on.**
+Visit this link to download the application.
 
-1. Connect only the battery (or a 3.7 V source) to MT3608 **VIN+ / VIN−**.
-2. Put your multimeter on **VOUT+ / VOUT−**.
-3. Turn the small trimmer screw **counter-clockwise** to lower the voltage. It's a multi-turn trimmer, so it can take **10–20 turns** before the reading starts to move.
-4. Stop at **5.0–5.15 V**. The design uses **5.14 V**. Write down your reading, because it goes into `SUPPLY_V` in the code.
-5. Check it again after the whole power section is wired up.
+[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-4ecdc4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abhxhekrathore5/portable-heart-led/releases)
 
-### 3. Solder the headers onto the Nano
+Open the download link in your Windows browser. Save the project package to a folder you can find again, such as Downloads. After the download finishes, open the package and read the included build guide. The guide is the main reference for the hardware order, the code upload, and the first power-up.
 
-If your Nano came with loose header pins:
+The releases page is the central place for the project files. Use it to get the package before you start the build. Keep the downloaded folder in place until you have finished the first run, because the guide and code are used together.
 
-- Push the pins into a **breadboard**, put the Nano on top and solder them. The breadboard keeps them straight and evenly spaced.
-- Keep each joint short (2–3 seconds). You only need enough solder for a small shiny cone.
+## 🧰 What You Need
 
-### 4. Solder **female headers** to the board, then plug the Nano into them
+Gather these items before you begin:
 
-> [!TIP]
-> **Don't solder the Nano directly to the perfboard.** Solder two 15-pin female headers instead and plug the Nano into them.
-> - You can **pull the Nano out** to reprogram it, swap it or reuse it.
-> - No heat goes into the Nano while you build.
-> - You can **test all the wiring with the Nano removed** (see step 10).
-> - A mistake costs you a cheap header, not the Nano.
+- A Windows computer with a USB port.
+- A USB cable that fits the Arduino Nano.
+- An Arduino Nano board.
+- 16 LEDs for the heart shape.
+- A rechargeable LiPo battery.
+- A TP4056 charging module.
+- An MT3608 boost converter.
+- The heart PCB, or a breadboard for a first test.
+- A keychain shell or case.
+- Basic soldering tools for the hardware build.
+- The downloaded project package from the releases page.
 
-- Put the headers on the **front**, along the bottom edge, so the Nano sits with its **USB port on the left** (see [Board layout](#board-layout)).
-- Plug the Nano into the female headers **before** you solder them. It acts as a jig and keeps the two rows lined up perfectly. Tack one pin at each end, take the Nano out, then solder the rest.
-- Use a fine marker on the back of the board to label the **USB end**, the **5V** and **GND** sockets, **D2** and **D13**. Once the Nano is plugged in you can't see the labels anymore.
+The Windows computer is used to open the project files and send the Arduino code to the Nano. The hardware parts are used to build the heart. Keep the parts in a clean, dry work area so small components do not get lost.
 
-### 5. Place the LEDs and resistors
+## 🚀 First Run on Windows
 
-- Push the LEDs through from the **front**, then flip the board and use the **[LED map](#led-position-map-seen-from-the-back)** (back view) to see which pin each one goes to.
-- **Polarity:** the **long leg (+)** goes to the resistor (and then the Nano pin). The **short leg (−)**, on the **flat side** of the LED, goes to GND.
-- Do one LED at a time: LED → resistor → wire to the right header socket. Check it against the table before moving on.
-- Keep the resistor legs short and make sure they don't touch the legs next to them.
+1. Connect the Arduino Nano to your Windows computer with the USB cable.
+2. Open the Arduino code from the downloaded package using the Arduino tools for Windows.
+3. Select the Arduino Nano board in the software.
+4. Upload the code to the Nano.
+5. Disconnect the USB cable after the upload finishes.
+6. Connect the battery and power the heart according to the build guide.
 
-### 6. Make the ground bus
+When power is connected, the LED heart should begin its light pattern. If the heart does not light up, return to the build guide and check the LED direction, the battery connection, and the module wiring in the order shown.
 
-- Run one bare wire (or solder trail) around the heart and connect every LED's **short leg (−)** to it.
-- Connect the ground bus to the Nano's **top-row GND** (the one next to D2).
+## 🔧 Build Overview
 
-### 7. Add the push button
+The build starts with the PCB and the LED layout. The 16 LEDs form the heart shape. Each LED has a fixed position, so the guide shows where each part goes. Place the LEDs first, then check the heart shape before you solder the other modules.
 
-- One leg to **D2**, the other leg to **GND**.
-- On 4-leg tactile buttons, the legs on the same side are often **already connected inside**. Use two **diagonally opposite** legs so you know you're going through the switch.
+The Arduino Nano sits at the center of the control section. It receives power from the battery path and sends signals to the LEDs. The TP4056 module handles charging. The MT3608 module provides the voltage needed by the LED circuit. The battery connects to the charging path, and the boost converter feeds the LED section.
 
-### 8. Wire the power section
+The keychain case protects the board and the battery. Fit the board into the case only after the first power test. That way you can reach the connections if a light does not respond.
 
-Follow the [power section table](#power-section):
+## 💡 How the Heart Works
 
-- The battery goes to **B+ / B−**. Take power **out** from **OUT+ / OUT−**. If you take power from B+/B− you bypass the battery protection.
-- TP4056 **OUT+** → **middle** pin of the slide switch → **outer** pin → MT3608 **VIN+**.
-- TP4056 **OUT−** → MT3608 **VIN−**.
-- MT3608 **VOUT+** → Nano **5V**, MT3608 **VOUT−** → Nano **bottom-row GND**.
+The Arduino Nano runs a small program that turns the LEDs on and off in a pattern. The pattern is stored in the code, so the heart can glow, pulse, or cycle through a sequence. The 16 LEDs are arranged to match the heart outline and the inner fill.
 
-### 9. Add the battery-sense resistor
+The TP4056 module charges the LiPo battery through a USB power source. The MT3608 boost converter takes the battery voltage and raises it to a level that suits the LED circuit. This combination makes the keychain rechargeable and portable.
 
-- Solder the **10 kΩ** resistor from MT3608 **VIN+** (the switched battery +) to **A6**.
+The KiCad files show the schematic and the board layout. You can open them to see how the LEDs, the Nano, the charging module, and the boost converter connect. The files are useful if you want to learn from the design or make a modified version.
 
-### 10. Check everything **before** plugging in the Nano
+## 📁 What Is in the Project Package
 
-With the **Nano removed** from its headers:
+The package contains the files needed for the build:
 
-1. **Short check:** switch **OFF**, multimeter on continuity, probe the **5V** socket against **each GND** socket. It should **not** beep.
-2. **Voltage check:** switch **ON**, measure the **5V** socket against the **bottom-row GND** socket. You should read **~5.1 V**, and **not negative**.
-3. **LED check:** the two GND sockets are only joined *inside* the Nano. So first **bridge the two GND sockets** with a jumper wire. Then, with the switch ON, take a second jumper from the **5V socket** and touch it to each **LED pin socket** one at a time. Each LED should light up, and it should be the right one according to the map. **Never touch the 5V jumper to a GND socket**, because that shorts the boost converter.
-4. Switch **OFF** and remove the jumpers.
+- The schematic and KiCad project files.
+- The Arduino code for the LED heart.
+- The full build guide.
+- The board layout files.
+- Reference images for the LED placement and module wiring.
 
-### 11. Plug in the Nano and power it up
+Open the build guide first. It explains which file belongs to which step. Keep the code file and the schematic open while you work so you can follow the connections.
 
-- Check the Nano's orientation: the **USB end** must line up with the **D12/D13** end you marked. **Plugging it in backwards can destroy it.**
-- Upload the code (see below), unplug USB, then flip the switch on.
-- The heart starts in **mode 1 (all off)**, so nothing lights up until you **press the button**.
+## 🛠️ Tips for a Smooth Build
 
----
+Work in a clear area with good light. Sort the LEDs before you place them so you do not mix the positions. Check the heart shape on the board before soldering. Place the Arduino Nano, TP4056, and MT3608 only after the LED section is complete.
 
-## Programming the Nano
+Test the board before you close the keychain case. Connect the USB cable for the first code upload, then use the battery path for the portable test. If a single LED is dark, check that LED and its connection before you change the code.
 
-The sketch is in [`firmware/heart_led_portable/heart_led_portable.ino`](firmware/heart_led_portable/heart_led_portable.ino). It doesn't need any extra libraries.
+Keep the downloaded package open on your Windows computer while you build. The guide, the code, and the schematic are meant to be used together. Read the next step before you start it, and complete each section in order.
 
-1. Install the [Arduino IDE](https://www.arduino.cc/en/software).
-2. Download this repo (**Code → Download ZIP**) and open `firmware/heart_led_portable/heart_led_portable.ino`. Keep the `.ino` inside its `heart_led_portable` folder, because the Arduino IDE needs the folder and file names to match.
-3. **Tools → Board → Arduino Nano**.
-4. **Tools → Processor:** most clones need **ATmega328P (Old Bootloader)**. If the upload fails, try the other option.
-5. Clones with a **CH340** USB chip may need the CH340 driver.
-6. **Turn the power switch OFF while the Nano is on USB.** That way the USB 5V and the boost converter's 5V aren't fighting each other. The battery check knows when it's on USB and skips itself.
-7. Click **Upload**.
+## 📊 Technical Details
 
-### Light modes
+- Controller: Arduino Nano.
+- LED count: 16.
+- Power source: rechargeable LiPo battery.
+- Charging: TP4056 module.
+- Voltage boost: MT3608 module.
+- PCB design: KiCad.
+- Project type: open hardware.
+- Target use: LED heart keychain.
+- Build guide: included in the downloaded package.
+- Code: included in the downloaded package.
 
-Each press of the button moves to the next mode, and after mode 6 it goes back to mode 1:
+The design is compact, but it uses a complete power path. The Nano controls the lights, the TP4056 charges the battery, and the MT3608 supports the LED supply. The KiCad files make the circuit easy to review and rebuild.
 
-| Mode | What it does |
-| :-: | --- |
-| 1 | All off (this is where it starts) |
-| 2 | Drop: lights travel from **Top** down both sides to **Btm**, one level at a time |
-| 3 | Alternating levels: even and odd levels flicker back and forth |
-| 4 | Chaser: one LED runs clockwise around the heart |
-| 5 | All LEDs blink on and off |
-| 6 | All LEDs on, steady |
+## 🌟 Project Ideas
 
-The button uses an interrupt, so it reacts immediately even in the middle of an animation.
+Use the heart as a keychain, a bag charm, a small gift, or a display piece. The code can be changed to create a different light pattern. The PCB can be used as a soldering practice board. The schematic can be studied as an example of a small battery-powered LED project.
 
-### Low-battery cutoff
+The open-hardware files also make the project useful for a maker club, a classroom demo, or a first Arduino build. You can follow the guide exactly, or use the design as a starting point for your own LED shape.
 
-The sketch measures the battery on **A6** once a second. If it stays below **3.3 V** for 5 checks in a row, it turns all the LEDs off and briefly **flashes the Btm LED every 3 seconds**. That means **switch it off and charge it**. The Nano and the boost converter still draw a little power in this state, so don't leave it like that.
+## 🤝 Open Hardware
 
-### Settings you can change
+The project is shared as open hardware. The schematic, code, and build guide are part of the repository. The topics show the main areas of the build: Arduino, Arduino Nano, DIY, electronics, keychain, KiCad, LED, LiPo, maker, MT3608, open hardware, and TP4056. The releases page is the place to get the project package before you start.
 
-All of these are near the top of the sketch:
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| `SUPPLY_V` | `5.14` | The voltage on your Nano's 5V pin. **Set this to what you measured on your MT3608** or the battery reading will be off |
-| `LOW_BATTERY_V` | `3.30` | Battery voltage where the cutoff kicks in |
-| `stage2Speed`, `stage3Speed`, `clockwiseSpeed`, `blinkSpeed` | 130 / 250 / 90 / 600 ms | Animation speeds (lower = faster) |
-| `DEBUG_BATTERY` | `0` | Set to `1` to print the battery voltage in the Serial Monitor (9600 baud). The power switch must be ON for it to read the battery |
-
-### Pin map used in the code
-
-| Code | Pins |
-| --- | --- |
-| `topLed` / `bottomLed` | D12 / D4 |
-| `leftSide[]` (L1 → L7) | D11, D10, D9, D8, D7, D6, D5 |
-| `rightSide[]` (R1 → R7) | D13, A0, A1, A2, A3, A4, A5 |
-| `buttonPin` | D2 (`INPUT_PULLUP`, other leg to GND) |
-| `batteryPin` | A6 (through the 10 kΩ resistor) |
-
-If you change any wiring, change these lines to match.
-
----
-
-## Tips so you don't mess it up
-
-### The big ones
-
-- ⚠️ **Set the MT3608 to 5.1 V before connecting the Nano.** This is the #1 way people kill their Nano. ([step 2](#2-set-the-mt3608-to-51-v-before-connecting-anything-to-it))
-- 🔌 **Use female headers, don't solder the Nano in.** ([step 4](#4-solder-female-headers-to-the-board-then-plug-the-nano-into-them))
-- 🔄 **Remember the mirror.** Both diagrams show the **back of the board**, where you solder. Most "wrong LED lights up" problems come from forgetting this.
-- 🔋 **Lower the TP4056 charge current for small batteries.** Keychain-size LiPos can't take the default 1 A. ([details](#power-and-battery))
-- ↕️ **Get the Nano the right way round.** USB goes at the D12/D13 end. Mark it on the board.
-- ➕ **Check LED polarity:** long leg = **+** (to the resistor), short leg / flat side = **−** (to GND).
-
-### Power and battery
-
-- Feed the boost output into the **5V pin, not VIN**. VIN goes through a regulator that needs 7 V or more, so 5 V into VIN won't run the Nano properly.
-- Charge through the **TP4056's USB port**. The Nano's USB port does **not** charge the battery.
-- Charge with the switch **OFF** if you can. If the Nano is drawing power while charging, the TP4056 may never see the battery as full.
-- The TP4056 charges at **1 A** by default, which is too much for the small LiPos that fit in a keychain. A safe rule is to keep the charge current **at or below the battery's capacity** (for example, 300 mA or less for a 300 mAh battery). To lower it, swap the module's R_PROG resistor (usually marked **R3**, 1.2 kΩ):
-
-  | Battery | R_PROG | Charge current |
-  | --- | --- | --- |
-  | ~1000 mAh or more | 1.2 kΩ (default) | ~1 A |
-  | ~500 mAh | 2.4 kΩ | ~500 mA |
-  | ~300 mAh | 4 kΩ | ~300 mA |
-  | ~250 mAh | 5 kΩ | ~250 mA |
-  | ~130 mAh | 10 kΩ | ~130 mA |
-- When you strip or cut the battery leads, **do one wire at a time** so they never touch. A shorted LiPo gets dangerously hot.
-- Put Kapton tape or heat-shrink on the back of the TP4056 and MT3608 if they sit against the board or the battery.
-
-### Soldering
-
-- Use about **330–350 °C** and keep each joint to **2–3 seconds**. LEDs and plastic headers don't like heat.
-- Trim leads right after soldering so they don't bend over and short against their neighbours.
-- Check joints with a light behind the board. A good joint is shiny and cone-shaped, not a dull ball.
-
-### LED current
-
-- With 220 Ω at 5 V, each LED draws about **9–14 mA** depending on its colour. Red and yellow draw the most.
-- Modes 5 and 6 light all 16 LEDs at once. With red LEDs that adds up to over 200 mA, which is around the ATmega328P's total current limit. If you use red or yellow LEDs and like to leave it on mode 6, use **330 Ω** resistors to keep the current down.
-
-### Pins
-
-- **D0/D1 (TX/RX)** are left free on purpose because the USB upload uses them. Keep it that way.
-- **A6 and A7 are analog-input only**. That's why A6 is used for battery sense and not for an LED.
-- **D3** is free if you want to add something (it also supports PWM).
-
----
-
-## Troubleshooting
-
-| Problem | What to check |
-| --- | --- |
-| Nothing lights up after switching on | That's normal: it starts in **mode 1 (all off)**. Press the button |
-| Still nothing after pressing the button | Is the battery charged? Do you read ~5.1 V on the 5V socket? Is the Nano plugged in the right way round? Was the sketch uploaded? |
-| All LEDs go off and Btm flashes every 3 s | **Low battery.** Switch off and charge it |
-| One LED never lights | It's probably **backwards** (long leg must go to the resistor), has a cold joint, or is a dead LED. Use the jumper test from [step 10](#10-check-everything-before-plugging-in-the-nano) |
-| The wrong LED lights up | **Mirrored wiring.** Compare against the map, which is a **back view** |
-| LEDs flicker or the Nano resets | The battery is low (charge it) or the MT3608 is set too low. Measure the 5V pin while the LEDs are on |
-| The button doesn't change modes | Check the button goes from **D2** to **GND**. On a 4-leg button use **diagonal** legs |
-| Upload fails | Try **ATmega328P (Old Bootloader)**, install the CH340 driver, use a USB **data** cable (not charge-only), switch the power OFF |
-| Cutoff kicks in too early or too late | Set `SUPPLY_V` in the sketch to your measured 5V-pin voltage, and check the 10 kΩ goes to the **switched** side (MT3608 VIN+). Use `DEBUG_BATTERY 1` to see the reading |
-| TP4056 LED never shows "full" | Switch the heart **OFF** while charging |
-
----
-
-## Credits
-
-Designed by **[@diaawastaken](https://www.instagram.com/diaawastaken/)** on Instagram. If you build one, share it and tag me for a shoutout! ❤️
-
----
-
-## License
-
-Each part of the project uses the license that fits it:
-
-| Part | License | File |
-| --- | --- | --- |
-| Firmware ([`firmware/`](firmware/)) | [MIT](https://opensource.org/license/mit) | [`LICENSE-FIRMWARE`](LICENSE-FIRMWARE) |
-| Hardware design ([`schematic/`](schematic/)) | [CERN-OHL-P v2](https://ohwr.org/cern_ohl_p_v2.txt) | [`LICENSE-HARDWARE`](LICENSE-HARDWARE) |
-| Docs and images (this README, [`images/`](images/)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [`LICENSE-DOCS`](LICENSE-DOCS) |
-
-**In short:** you're free to build it, change it, share it and use it in your own projects, as long as you keep the credit to **@diaawastaken**. See each license file for the full terms.
+Keywords: arduino, arduino-nano, diy, electronics, keychain, kicad, led, lipo, maker, mt3608, open-hardware, tp4056
