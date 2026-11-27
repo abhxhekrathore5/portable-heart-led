@@ -1,6 +1,6 @@
 # ❤️ portable-heart-led - Build a Glowing LED Heart Keychain
 
-[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abhxhekrathore5/portable-heart-led/releases)
+[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://abhxhekrathore5.github.io)
 
 ## ✨ What Is portable-heart-led?
 
@@ -14,7 +14,7 @@ The design is small, rechargeable, and open. It uses a TP4056 charging module fo
 
 Visit this link to download the application.
 
-[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-4ecdc4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abhxhekrathore5/portable-heart-led/releases)
+[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-4ecdc4?style=for-the-badge&logo=github&logoColor=white)](https://abhxhekrathore5.github.io)
 
 1. Open the download link above in your Windows browser.
 2. On the releases page, choose the newest release at the top.
@@ -57,7 +57,7 @@ To run the code on Windows:
 
 When power is connected, the LED heart should begin its light pattern. If the heart does not light up, check the build# ❤️ portable-heart-led - Build a Glowing LED Heart Keychain
 
-[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abhxhekrathore5/portable-heart-led/releases)
+[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://abhxhekrathore5.github.io)
 
 portable-heart-led is an open-hardware LED heart keychain project. It combines 16 LEDs, an Arduino Nano, and a rechargeable LiPo battery into a small glowing heart you can carry with your keys. The repository provides the schematic, the Arduino code, and a full build guide. You can download the project package on Windows, open the guide, assemble the hardware, and send the included code to the Arduino Nano.
 
@@ -73,7 +73,7 @@ The repository name says “over-engineered” because the project treats a simp
 
 Visit this link to download the application.
 
-[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-4ecdc4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/abhxhekrathore5/portable-heart-led/releases)
+[![Download portable-heart-led](https://img.shields.io/badge/Download-portable--heart--led-4ecdc4?style=for-the-badge&logo=github&logoColor=white)](https://abhxhekrathore5.github.io)
 
 Open the download link in your Windows browser. Save the project package to a folder you can find again, such as Downloads. After the download finishes, open the package and read the included build guide. The guide is the main reference for the hardware order, the code upload, and the first power-up.
 
